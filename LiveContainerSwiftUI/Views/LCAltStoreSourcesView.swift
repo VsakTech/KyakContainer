@@ -959,17 +959,22 @@ private struct LCSourceAppBanner: View {
     let source: AltStoreSource
     let installAction: (AltStoreSourceApp) -> Void
     
-    @AppStorage("dynamicColors") private var dynamicColors = true
+    @AppStorage("dynamicColors", store: LCUtils.appGroupUserDefault) private var dynamicColors = true
+    @AppStorage(LCAccentColor.key, store: LCUtils.appGroupUserDefault) private var accentHex = ""
     @Environment(\.colorScheme) var colorScheme
-    
-    private var primaryColor: Color {
-        guard dynamicColors else { return Color("FontColor") }
-        return app.tintColor ?? source.tintColor ?? Color("FontColor")
+
+    private var fallbackColor: Color {
+        LCAccentColor.color(from: accentHex) ?? Color("FontColor")
     }
-    
+
+    private var primaryColor: Color {
+        guard dynamicColors else { return fallbackColor }
+        return app.tintColor ?? source.tintColor ?? fallbackColor
+    }
+
     private var textColor: Color {
         _ = colorScheme == .dark // trigger refresh
-        let color = dynamicColors ? primaryColor : Color("FontColor")
+        let color = dynamicColors ? primaryColor : fallbackColor
         return color.readableTextColor()
     }
     
@@ -1046,7 +1051,7 @@ private struct LCSourceAppBanner: View {
             .frame(height: 32)
             .fixedSize()
             .background(
-                Capsule().fill(dynamicColors ? primaryColor : Color("FontColor"))
+                Capsule().fill(dynamicColors ? primaryColor : fallbackColor)
             )
             .clipShape(Capsule())
         }

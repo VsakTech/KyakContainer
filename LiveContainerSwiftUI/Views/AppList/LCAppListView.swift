@@ -82,13 +82,6 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) private var darkModeIcon = false
     @AppStorage(LCAccentColor.key, store: LCUtils.appGroupUserDefault) private var accentHex = ""
 
-    private var accentBinding: Binding<Color> {
-        Binding(
-            get: { LCAccentColor.color(from: accentHex) ?? .accentColor },
-            set: { accentHex = LCAccentColor.hex(from: $0) }
-        )
-    }
-
     @State private var isViewAppeared = false
     
     @ObservedObject var searchContext: SearchContext = SearchContext()
@@ -299,7 +292,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                         Label("lc.tabView.settings".loc, systemImage: "gearshape.fill")
                     }
                     Spacer()
-                    ColorPicker("Accent colour", selection: accentBinding, supportsOpacity: false)
+                    ColorPicker("Accent colour", selection: LCAccentColor.binding(for: $accentHex), supportsOpacity: false)
                         .labelsHidden()
                 }
             }

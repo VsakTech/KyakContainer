@@ -23,6 +23,7 @@ struct LCAppBanner: UIViewControllerRepresentable {
 
     @AppStorage("dynamicColors", store: LCUtils.appGroupUserDefault) private var dynamicColors = true
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) private var darkModeIcon = false
+    @AppStorage(LCAccentColor.key, store: LCUtils.appGroupUserDefault) private var accentHex = ""
     private let sharedModel = DataManager.shared.model
 
     init(appModel: LCAppModel, delegate: LCAppBannerDelegate) {
@@ -39,6 +40,7 @@ struct LCAppBanner: UIViewControllerRepresentable {
         guard let viewController = uiViewController as? LCAppBannerViewController else {
             return
         }
+        _ = accentHex // re-run this update when the accent colour changes
         viewController.update(
             model: model,
             dynamicColors: dynamicColors,

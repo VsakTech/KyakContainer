@@ -24,4 +24,15 @@ enum LCAccentColor {
         func byte(_ c: CGFloat) -> Int { Int((min(max(c, 0), 1) * 255).rounded()) }
         return String(format: "%02X%02X%02X", byte(r), byte(g), byte(b))
     }
+
+    static var uiColor: UIColor? {
+        color(from: LCUtils.appGroupUserDefault.string(forKey: key) ?? "").map { UIColor($0) }
+    }
+
+    static func binding(for storage: Binding<String>) -> Binding<Color> {
+        Binding(
+            get: { Self.color(from: storage.wrappedValue) ?? .accentColor },
+            set: { storage.wrappedValue = Self.hex(from: $0) }
+        )
+    }
 }

@@ -52,6 +52,7 @@ struct LCSettingsView: View {
     @AppStorage("LCDontSignApp", store: LCUtils.appGroupUserDefault) var dontSignApp = false
     @AppStorage("LCStrictHiding", store: LCUtils.appGroupUserDefault) var strictHiding = false
     @AppStorage("dynamicColors", store: LCUtils.appGroupUserDefault) var dynamicColors = true
+    @AppStorage(LCAccentColor.key, store: LCUtils.appGroupUserDefault) var accentHex = ""
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) var darkModeIcon = false
     
     @AppStorage("LCSideJITServerAddress", store: LCUtils.appGroupUserDefault) var sideJITServerAddress : String = ""
@@ -204,6 +205,10 @@ struct LCSettingsView: View {
                 Section{
                     Toggle(isOn: $dynamicColors) {
                         Text("lc.settings.dynamicColors".loc)
+                    }
+                    ColorPicker("Accent colour", selection: LCAccentColor.binding(for: $accentHex), supportsOpacity: false)
+                    if !accentHex.isEmpty {
+                        Button("Reset accent colour") { accentHex = "" }
                     }
                     if #available(iOS 18.0, *) {
                         Toggle(isOn: $darkModeIcon) {
