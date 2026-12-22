@@ -8,7 +8,15 @@ import UIKit
 
 final class LCAppBannerRootView: UIView {
     static let bannerHeight: CGFloat = 88
-    static let tileHeight: CGFloat = 152
+    static var iconSize: CGFloat {
+        CGFloat(LCUtils.appGroupUserDefault.object(forKey: KyakKey.appsIconSize) as? Double ?? 60)
+    }
+    static var showsNames: Bool {
+        LCUtils.appGroupUserDefault.object(forKey: KyakKey.appsNames) as? Bool ?? true
+    }
+    static var tileHeight: CGFloat { iconSize + (showsNames ? 92 : 72) }
+    private var iconWidth: NSLayoutConstraint?
+    private var iconHeight: NSLayoutConstraint?
     private var rowConstraints: [NSLayoutConstraint] = []
     private var tileConstraints: [NSLayoutConstraint] = []
     private var isTile = false
@@ -99,13 +107,18 @@ final class LCAppBannerRootView: UIView {
         addSubview(detailStack)
         addSubview(runControl)
 
+        let width = iconImageView.widthAnchor.constraint(equalToConstant: 60)
+        let height = iconImageView.heightAnchor.constraint(equalToConstant: 60)
+        iconWidth = width
+        iconHeight = height
+
         NSLayoutConstraint.activate([
             visualBackgroundView.leadingAnchor.constraint(equalTo: leadingAnchor),
             visualBackgroundView.trailingAnchor.constraint(equalTo: trailingAnchor),
             visualBackgroundView.topAnchor.constraint(equalTo: topAnchor),
             visualBackgroundView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            iconImageView.widthAnchor.constraint(equalToConstant: 60),
-            iconImageView.heightAnchor.constraint(equalToConstant: 60),
+            width,
+            height,
             runControl.widthAnchor.constraint(equalToConstant: 70),
             runControl.heightAnchor.constraint(equalToConstant: 32)
         ])
@@ -153,7 +166,10 @@ final class LCAppBannerRootView: UIView {
 
         let defaults = LCUtils.appGroupUserDefault
         iconImageView.image = icon
-        iconImageView.layer.cornerRadius = defaults.bool(forKey: KyakKey.circleIcons) ? 30 : 16
+        let size = defaults.bool(forKey: KyakKey.appsGrid) ? Self.iconSize : 60
+        iconWidth?.constant = size
+        iconHeight?.constant = size
+        iconImageView.layer.cornerRadius = defaults.bool(forKey: KyakKey.circleIcons) ? size / 2 : size * 16 / 60
         versionLabel.isHidden = !(defaults.object(forKey: KyakKey.showVersion) as? Bool ?? true)
         containerLabel.isHidden = !(defaults.object(forKey: KyakKey.showFolder) as? Bool ?? true)
         nameLabel.text = model.displayName
@@ -178,8 +194,10 @@ final class LCAppBannerRootView: UIView {
             isTile = tile
             NSLayoutConstraint.deactivate(tile ? rowConstraints : tileConstraints)
             NSLayoutConstraint.activate(tile ? tileConstraints : rowConstraints)
-            invalidateIntrinsicContentSize()
         }
+        // Alpha, not hidden, so VoiceOver still reads the app name.
+        detailStack.alpha = tile && !Self.showsNames ? 0 : 1
+        invalidateIntrinsicContentSize()
 
         sharedBadge.isHidden = !model.uiIsShared
         sharedBadge.backgroundColor = UIColor(named: "BadgeColor") ?? .systemOrange

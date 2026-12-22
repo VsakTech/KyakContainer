@@ -30,6 +30,8 @@ struct LCAppBanner: UIViewControllerRepresentable {
     @AppStorage(KyakKey.showVersion, store: LCUtils.appGroupUserDefault) private var showVersion = true
     @AppStorage(KyakKey.showFolder, store: LCUtils.appGroupUserDefault) private var showFolder = true
     @AppStorage(KyakKey.appsGrid, store: LCUtils.appGroupUserDefault) private var appsGrid = false
+    @AppStorage(KyakKey.appsIconSize, store: LCUtils.appGroupUserDefault) private var iconSize = 60.0
+    @AppStorage(KyakKey.appsNames, store: LCUtils.appGroupUserDefault) private var appsNames = true
     private let sharedModel = DataManager.shared.model
 
     init(appModel: LCAppModel, delegate: LCAppBannerDelegate) {
@@ -46,7 +48,7 @@ struct LCAppBanner: UIViewControllerRepresentable {
         guard let viewController = uiViewController as? LCAppBannerViewController else {
             return
         }
-        _ = (accentHex, cardCorner, circleIcons, cardStrength, showVersion, showFolder, appsGrid) // re-run this update when these change
+        _ = (accentHex, cardCorner, circleIcons, cardStrength, showVersion, showFolder, appsGrid, iconSize, appsNames) // re-run this update when these change
         viewController.update(
             model: model,
             dynamicColors: dynamicColors,

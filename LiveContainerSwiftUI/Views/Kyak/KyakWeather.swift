@@ -16,8 +16,18 @@ struct KyakWeatherLayer: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
 
+    @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+
     var body: some View {
-        if weather != .none && !reduceMotion {
+        // ZStack, not Group: it keeps listening while nothing is drawn.
+        ZStack {
+            layer
+        }
+        .kyakLowPower($lowPower)
+    }
+
+    @ViewBuilder private var layer: some View {
+        if weather != .none && !reduceMotion && !lowPower {
             TimelineView(.animation) { timeline in
                 Canvas { context, size in
                     draw(context, size, timeline.date.timeIntervalSinceReferenceDate)

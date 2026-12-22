@@ -150,6 +150,10 @@ final class LCAppBannerViewController: UIViewController, UIContextMenuInteractio
             menuChildren.append(UIMenu(title: "Containers", options: .displayInline, children: containerActions))
         }
 
+        if let app = appInfo.relativeBundlePath {
+            menuChildren.append(makeFolderMenu(for: app))
+        }
+
         // 2. Main Section
         var sectionChildren: [UIMenuElement] = []
         if !model.uiIsShared, model.uiSelectedContainer != nil {
@@ -220,6 +224,32 @@ final class LCAppBannerViewController: UIViewController, UIContextMenuInteractio
             children: sectionChildren
         ))
         return UIMenu(title: "", children: menuChildren)
+    }
+
+    private func makeFolderMenu(for app: String) -> UIMenu {
+        let folders = KyakFolders.all
+        let current = folders[app]
+        var actions = [UIAction(title: "No folder".loc, state: current == nil ? .on : .off) { _ in
+            KyakFolders.set(nil, for: app)
+        }]
+        actions += Set(folders.values).sorted().map { name in
+            UIAction(title: name, state: current == name ? .on : .off) { _ in
+                KyakFolders.set(name, for: app)
+            }
+        }
+        actions.append(UIAction(title: "New folder".loc, image: UIImage(systemName: "folder.badge.plus")) { [weak self] _ in
+            let alert = UIAlertController(title: "New folder".loc, message: nil, preferredStyle: .alert)
+            alert.addTextField()
+            alert.addAction(UIAlertAction(title: "lc.common.cancel".loc, style: .cancel))
+            alert.addAction(UIAlertAction(title: "lc.common.ok".loc, style: .default) { _ in
+                let name = alert.textFields?.first?.text?.trimmingCharacters(in: .whitespaces) ?? ""
+                if !name.isEmpty {
+                    KyakFolders.set(name, for: app)
+                }
+            })
+            self?.present(alert, animated: true)
+        })
+        return UIMenu(title: "Folder".loc, image: UIImage(systemName: "folder"), children: actions)
     }
 
     func contextMenuInteraction(
