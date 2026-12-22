@@ -1,6 +1,40 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Run on its own (experimental)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run on its own (experimental)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionner seul (expérimental)"
+          }
+        }
+      }
+    },
+    "The icon holds a copy of your code and opens without KyakContainer. Add it again after editing. Saved web data may not work." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The icon holds a copy of your code and opens without KyakContainer. Add it again after editing. Saved web data may not work."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’icône contient une copie de votre code et s’ouvre sans KyakContainer. Ajoutez-la de nouveau après modification. Les données web enregistrées peuvent ne pas fonctionner."
+          }
+        }
+      }
+    },
     "Name" : {
       "extractionState" : "manual",
       "localizations" : {

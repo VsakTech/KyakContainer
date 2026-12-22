@@ -20,6 +20,7 @@ struct RunnerHomeScreenSheet: View {
     @State private var safariURL = URL(string: "about:blank")!
     @State private var safariOpened = false
     @State private var failed = false
+    @State private var standalone = true
 
     private let symbols = ["terminal.fill", "gamecontroller.fill", "star.fill", "bolt.fill", "heart.fill", "globe", "hammer.fill", "music.note"]
 
@@ -42,6 +43,11 @@ struct RunnerHomeScreenSheet: View {
                         Spacer()
                     }
                     TextField("Name".loc, text: $name)
+                }
+                Section {
+                    Toggle("Run on its own (experimental)".loc, isOn: $standalone)
+                } footer: {
+                    Text("The icon holds a copy of your code and opens without KyakContainer. Add it again after editing. Saved web data may not work.".loc)
                 }
                 Section {
                     Picker("Symbol".loc, selection: $symbol) {
@@ -107,6 +113,17 @@ struct RunnerHomeScreenSheet: View {
         }
     }
 
+    // The whole page lives inside the link, so no server is needed.
+    private var standaloneURL: String {
+        var html = slot.language.page(for: slot.code)
+        let meta = "<meta charset=\"utf-8\"><meta name=\"apple-mobile-web-app-capable\" content=\"yes\">"
+        // After <head> or the doctype when there is one, so the page does not fall into quirks mode.
+        let anchor = html.range(of: "<head(\\s[^>]*)?>", options: [.regularExpression, .caseInsensitive])
+            ?? html.range(of: "<!doctype[^>]*>", options: [.regularExpression, .caseInsensitive])
+        html.insert(contentsOf: meta, at: anchor?.upperBound ?? html.startIndex)
+        return "data:text/html;charset=utf-8;base64," + Data(html.utf8).base64EncodedString()
+    }
+
     private func install() {
         let label = name.trimmingCharacters(in: .whitespaces)
         let scheme = UserDefaults.lcAppUrlScheme() ?? "livecontainer"
@@ -123,7 +140,7 @@ struct RunnerHomeScreenSheet: View {
             "PayloadType": "com.apple.webClip.managed",
             "PayloadUUID": UUID().uuidString,
             "PayloadVersion": 1,
-            "URL": "\(scheme)://kyak-run?slot=\(slot.id.uuidString)"
+            "URL": standalone ? standaloneURL : "\(scheme)://kyak-run?slot=\(slot.id.uuidString)"
         ]
         let profile: [String: Any] = [
             "PayloadContent": [clip],
