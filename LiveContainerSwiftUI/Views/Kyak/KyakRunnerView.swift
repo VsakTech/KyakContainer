@@ -99,6 +99,7 @@ struct KyakRunnerView: View {
     @StateObject private var store = RunnerStore()
     @State private var importing = false
     @State private var running: RunnerSlot?
+    @State private var homeScreenSlot: RunnerSlot?
     @State private var errorMessage: String?
     @AppStorage(KyakKey.runnerGrid, store: LCUtils.appGroupUserDefault) private var grid = false
 
@@ -183,6 +184,17 @@ struct KyakRunnerView: View {
         }, onDismiss: {
             importing = false
         })
+        .sheet(item: $homeScreenSlot) { slot in
+            RunnerHomeScreenSheet(slot: slot)
+        }
+        // A home screen icon was tapped. Also fires on first appearance, so cold launches work.
+        .onReceive(DataManager.shared.model.$runnerDeepLink) { id in
+            guard let id else { return }
+            DispatchQueue.main.async {
+                DataManager.shared.model.runnerDeepLink = nil
+                running = store.slots.first { $0.id == id }
+            }
+        }
         .fullScreenCover(item: $running) { slot in
             RunnerScreen(html: slot.language.page(for: slot.code))
         }
@@ -202,6 +214,11 @@ struct KyakRunnerView: View {
     private func actions(for slot: RunnerSlot) -> some View {
         Button("Run".loc, systemImage: "play.fill") { running = slot }
         Button("Run in window".loc, systemImage: "macwindow") { RunnerWindows.shared.open(slot) }
+        Menu {
+            Button("Add to Home Screen".loc, systemImage: "plus.square") { homeScreenSlot = slot }
+        } label: {
+            Label("Share…".loc, systemImage: "square.and.arrow.up")
+        }
         Button("Delete".loc, systemImage: "trash", role: .destructive) {
             store.slots.removeAll { $0.id == slot.id }
         }

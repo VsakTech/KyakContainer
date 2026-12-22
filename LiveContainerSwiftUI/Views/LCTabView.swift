@@ -134,6 +134,11 @@ struct LCTabView: View {
             switch host {
             case "livecontainer-launch", "install", "open-web-page", "open-url":
                 sharedModel.selectedTab = .apps
+            case "kyak-run":
+                sharedModel.selectedTab = .runner
+                let slot = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "slot" }?.value
+                sharedModel.runnerDeepLink = slot.flatMap { UUID(uuidString: $0) }
+                return
             case "certificate":
                 sharedModel.settingsPresented = true
             case "source":
