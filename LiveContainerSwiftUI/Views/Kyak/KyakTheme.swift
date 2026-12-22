@@ -21,6 +21,11 @@ enum KyakKey {
     static let runnerGrid = "KyakRunnerGrid"
     static let english = "KyakForceEnglish"
     static let weather = "KyakWeather"
+    static let rainbow = "KyakRainbow"
+    static let rainbowSpeed = "KyakRainbowSpeed"
+    static let appsIconSize = "KyakAppsIconSize"
+    static let appsNames = "KyakAppsNames"
+    static let folders = "KyakFolders"
 }
 
 enum KyakAppearance: Int {
@@ -43,6 +48,10 @@ private struct KyakScreen: ViewModifier {
     func body(content: Content) -> some View {
         content
             .madeByFooter()
+            // Sits right on top of the tab bar.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                KyakRainbow(cornerRadius: 1).frame(height: 3)
+            }
             .background(
                 LinearGradient(
                     colors: [
@@ -106,6 +115,7 @@ struct KyakHeroCard<Actions: View>: View {
             RoundedRectangle(cornerRadius: cardCorner, style: .continuous)
                 .fill(accent.opacity(0.18))
         )
+        .kyakRainbow(cornerRadius: cardCorner)
         .padding(.horizontal)
         .padding(.top, 8)
     }
@@ -197,6 +207,11 @@ struct KyakAppearanceSections: View {
     @AppStorage(KyakKey.english, store: LCUtils.appGroupUserDefault) private var english = false
     @AppStorage(KyakKey.weather, store: LCUtils.appGroupUserDefault) private var weather = KyakWeather.none
 
+    @AppStorage(KyakKey.rainbow, store: LCUtils.appGroupUserDefault) private var rainbow = false
+    @AppStorage(KyakKey.rainbowSpeed, store: LCUtils.appGroupUserDefault) private var rainbowSpeed = 1.0
+    @AppStorage(KyakKey.appsIconSize, store: LCUtils.appGroupUserDefault) private var iconSize = 60.0
+    @AppStorage(KyakKey.appsNames, store: LCUtils.appGroupUserDefault) private var appsNames = true
+
     private let presets = [
         ("Yellow", "FFE066"), ("Orange", "FF9F43"), ("Coral", "FF6B6B"), ("Pink", "F368E0"),
         ("Purple", "8E6CF0"), ("Blue", "2E86DE"), ("Teal", "10ACA0"), ("Green", "2ECC71")
@@ -214,7 +229,23 @@ struct KyakAppearanceSections: View {
 
         Section {
             Toggle("Apps as grid".loc, isOn: $appsGrid)
+            if appsGrid {
+                VStack(alignment: .leading) {
+                    Text("Grid icon size".loc)
+                    Slider(value: $iconSize, in: 44...76, step: 4)
+                        .accessibilityLabel("Grid icon size".loc)
+                }
+                Toggle("Show names in grid".loc, isOn: $appsNames)
+            }
             Toggle("Runner as grid".loc, isOn: $runnerGrid)
+            Toggle("Moving rainbow".loc, isOn: $rainbow)
+            if rainbow {
+                VStack(alignment: .leading) {
+                    Text("Rainbow speed".loc)
+                    Slider(value: $rainbowSpeed, in: 0.25...4)
+                        .accessibilityLabel("Rainbow speed".loc)
+                }
+            }
             Picker("Weather".loc, selection: $weather) {
                 Text("None".loc).tag(KyakWeather.none)
                 Text("Rain".loc).tag(KyakWeather.rain)

@@ -126,6 +126,7 @@ struct KyakRunnerView: View {
                                     .frame(maxWidth: .infinity, minHeight: 110)
                                     .padding(8)
                                     .background(Color(UIColor.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                    .kyakRainbow(cornerRadius: 16)
                                 }
                                 .contextMenu { actions(for: slot) }
                             }

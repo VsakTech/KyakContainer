@@ -81,8 +81,25 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     @AppStorage("LCMultitaskMode", store: LCUtils.appGroupUserDefault) var multitaskMode: MultitaskMode = .virtualWindow
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) private var darkModeIcon = false
     @AppStorage(KyakKey.appsGrid, store: LCUtils.appGroupUserDefault) private var appsGrid = false
+    @AppStorage(KyakKey.appsIconSize, store: LCUtils.appGroupUserDefault) private var iconSize = 60.0
+    @AppStorage(KyakKey.cardCorner, store: LCUtils.appGroupUserDefault) private var cardCorner = 22.0
+    @AppStorage(KyakKey.folders, store: LCUtils.appGroupUserDefault) private var folderData = Data()
+    @State private var folder: String?
     private var appColumns: [GridItem] {
-        [appsGrid ? GridItem(.adaptive(minimum: 100), spacing: 10) : GridItem(.flexible())]
+        [appsGrid ? GridItem(.adaptive(minimum: max(100, iconSize + 40)), spacing: 10) : GridItem(.flexible())]
+    }
+    // Only visible apps count, so a hidden app never reveals its folder name.
+    private var folderNames: [String] {
+        let folders = KyakFolders.decode(folderData)
+        return Set(sortedApps.compactMap { folders[$0.appInfo.relativeBundlePath ?? ""] }).sorted()
+    }
+    private var folderApps: [LCAppModel] {
+        // Searching looks everywhere; an emptied folder falls back to all apps.
+        guard let folder, searchContext.debouncedQuery.isEmpty, folderNames.contains(folder) else {
+            return filteredApps
+        }
+        let folders = KyakFolders.decode(folderData)
+        return filteredApps.filter { folders[$0.appInfo.relativeBundlePath ?? ""] == folder }
     }
     @AppStorage(KyakKey.showHero, store: LCUtils.appGroupUserDefault) private var showHero = true
     @AppStorage(KyakKey.heroTitle, store: LCUtils.appGroupUserDefault) private var heroTitle = ""
@@ -151,9 +168,25 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                     }
                 }
 
+                if !folderNames.isEmpty && searchContext.debouncedQuery.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            ForEach([nil] + folderNames.map(Optional.some), id: \.self) { name in
+                                let selected = name == folder || (name == nil && !folderNames.contains(folder ?? ""))
+                                Button(name ?? "All".loc) { folder = name }
+                                    .buttonStyle(.bordered)
+                                    .tint(selected ? .accentColor : .gray)
+                                    .accessibilityAddTraits(selected ? .isSelected : [])
+                            }
+                        }
+                        .padding(.horizontal)
+                    }
+                }
+
                 LazyVGrid(columns: appColumns, spacing: 10) {
-                    ForEach(filteredApps, id: \.self) { app in
+                    ForEach(folderApps, id: \.self) { app in
                         LCAppBanner(appModel: app, delegate: self)
+                            .kyakRainbow(cornerRadius: cardCorner)
                     }
                     .transition(.scale)
                 }
@@ -173,6 +206,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                                 LazyVGrid(columns: appColumns, spacing: 10) {
                                     ForEach(filteredHiddenApps, id: \.self) { app in
                                         LCAppBanner(appModel: app, delegate: self)
+                                            .kyakRainbow(cornerRadius: cardCorner)
                                     }
                                 }
                                 .transition(.scale)
@@ -198,6 +232,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                                 ForEach(filteredHiddenApps, id: \.self) { app in
                                     if sharedModel.isHiddenAppUnlocked {
                                         LCAppBanner(appModel: app, delegate: self)
+                                            .kyakRainbow(cornerRadius: cardCorner)
                                     } else {
                                         LCAppSkeletonBanner()
                                             .onTapGesture {
