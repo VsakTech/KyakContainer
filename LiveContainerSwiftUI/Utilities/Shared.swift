@@ -53,7 +53,7 @@ struct LCPath {
 }
 
 class SharedModel: ObservableObject {
-    @Published var selectedTab: LCTabIdentifier = .apps
+    @Published var selectedTab = LCTabIdentifier(rawValue: LCUtils.appGroupUserDefault.string(forKey: KyakKey.startTab) ?? "") ?? .apps
     @Published var settingsPresented = false
     @Published var deepLink: URL?
     
@@ -305,9 +305,10 @@ extension NSNotification {
     static let InstallAppNotification = Notification.Name.init("InstallAppNotification")
 }
 
-public enum LCTabIdentifier: Hashable {
+public enum LCTabIdentifier: String, Hashable {
     case sources
     case apps
+    case runner
 }
 
 

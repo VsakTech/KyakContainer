@@ -497,52 +497,55 @@ struct LCSourcesView: View {
     
     var body: some View {
         NavigationView {
-            Group {
-                if viewModel.sources.isEmpty {
-                    VStack(spacing: 12) {
-                        Image(systemName: "link.badge.plus")
-                            .font(.system(size: 48))
-                            .foregroundColor(.secondary)
+            ScrollView {
+                LazyVStack(spacing: 16) {
+                    if !isFiltering {
+                        KyakRecommendedSources(
+                            added: Set(viewModel.sources.map { $0.url.absoluteString }),
+                            add: { urls in
+                                Task {
+                                    for url in urls {
+                                        _ = await handleAddSource(url)
+                                    }
+                                }
+                            }
+                        )
+                    }
+
+                    if viewModel.sources.isEmpty {
                         Text("lc.sources.empty".loc)
                             .multilineTextAlignment(.center)
                             .foregroundStyle(.secondary)
+                            .padding()
                     }
-                    .padding()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                } else {
-                    ScrollView {
-                        LazyVStack(spacing: 16) {
-                            ForEach(viewModel.sources, id: \.id) { item in
-                                let apps = filteredApps(for: item)
-                                AltStoreSourceSectionView(
-                                    item: item,
-                                    filteredApps: apps,
-                                    isFiltering: isFiltering,
-                                    isExpanded: expandedSources.contains(item.id),
-                                    onRefresh: { Task { await viewModel.refreshSource(item) } },
-                                    onInstall: install(app:),
-                                    onRemove: { sourcePendingRemoval = item },
-                                    toggleExpanded: { toggleExpansion(for: item.id) }
-                                )
-                                .padding(.horizontal)
-                                .animation(.easeInOut, value: apps.count)
-                            }
-                            
-                            if totalFilteredAppCount == 0 {
-                                VStack(spacing: 8) {
-                                    Text("lc.sources.section.noApps".loc)
-                                        .foregroundStyle(.gray)
-                                        .multilineTextAlignment(.center)
-                                }
-                                .frame(maxWidth: .infinity)
-                                .frame(minHeight: 160, alignment: .center)
-                                .padding(.horizontal)
-                            }
-                        }
-                        .padding(.vertical)
+
+                    ForEach(viewModel.sources, id: \.id) { item in
+                        let apps = filteredApps(for: item)
+                        AltStoreSourceSectionView(
+                            item: item,
+                            filteredApps: apps,
+                            isFiltering: isFiltering,
+                            isExpanded: expandedSources.contains(item.id),
+                            onRefresh: { Task { await viewModel.refreshSource(item) } },
+                            onInstall: install(app:),
+                            onRemove: { sourcePendingRemoval = item },
+                            toggleExpanded: { toggleExpansion(for: item.id) }
+                        )
+                        .padding(.horizontal)
+                        .animation(.easeInOut, value: apps.count)
+                    }
+
+                    if !viewModel.sources.isEmpty && totalFilteredAppCount == 0 {
+                        Text("lc.sources.section.noApps".loc)
+                            .foregroundStyle(.gray)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity, minHeight: 160)
+                            .padding(.horizontal)
                     }
                 }
+                .padding(.vertical)
             }
+            .kyakScreen()
             .navigationTitle("lc.tabView.sources".loc)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -962,6 +965,7 @@ private struct LCSourceAppBanner: View {
     @AppStorage("dynamicColors", store: LCUtils.appGroupUserDefault) private var dynamicColors = true
     @AppStorage(LCAccentColor.key, store: LCUtils.appGroupUserDefault) private var accentHex = ""
     @Environment(\.colorScheme) var colorScheme
+    @AppStorage(KyakKey.cardCorner, store: LCUtils.appGroupUserDefault) private var cardCorner = 22.0
 
     private var fallbackColor: Color {
         LCAccentColor.color(from: accentHex) ?? Color("FontColor")
@@ -1058,7 +1062,7 @@ private struct LCSourceAppBanner: View {
         .padding()
         .frame(height: 88)
         .background {
-            RoundedRectangle(cornerSize: CGSize(width: 22, height: 22))
+            RoundedRectangle(cornerRadius: cardCorner, style: .continuous)
                 .fill(backgroundColor)
         }
     }

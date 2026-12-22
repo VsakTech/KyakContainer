@@ -19,6 +19,7 @@ struct LCTabView: View {
     @Environment(\.scenePhase) var scenePhase
     @StateObject var downloadHelper = DownloadHelper()
     @AppStorage(LCAccentColor.key, store: LCUtils.appGroupUserDefault) var accentHex = ""
+    @AppStorage(KyakKey.appearance, store: LCUtils.appGroupUserDefault) var appearance = KyakAppearance.system
 
     let pub = NotificationCenter.default.publisher(for: UIScene.didDisconnectNotification)
     
@@ -36,8 +37,15 @@ struct LCTabView: View {
                     Label("lc.tabView.apps".loc, systemImage: "square.stack.3d.up.fill")
                 }
                 .tag(LCTabIdentifier.apps)
+            KyakRunnerView()
+                .tabItem {
+                    Label("Runner", systemImage: "play.rectangle.fill")
+                }
+                .tag(LCTabIdentifier.runner)
         }
         .tint(LCAccentColor.color(from: accentHex))
+        .onAppear { KyakAppearance.apply(appearance) }
+        .onChange(of: appearance) { KyakAppearance.apply($0) }
         .sheet(isPresented: $sharedModel.settingsPresented) {
             LCSettingsView()
         }

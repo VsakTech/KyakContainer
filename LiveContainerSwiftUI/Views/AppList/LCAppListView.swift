@@ -132,6 +132,20 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 })
                 .hidden()
                 
+                if searchContext.debouncedQuery.isEmpty {
+                    KyakHeroCard(
+                        title: "KyakContainer",
+                        subtitle: "\(filteredApps.count) app\(filteredApps.count == 1 ? "" : "s") ready to paddle"
+                    ) {
+                        if sharedModel.multiLCStatus != 2 && !installprogressVisible {
+                            Button("Install IPA", systemImage: "doc.badge.plus") { choosingIPA = true }
+                            Button("From URL", systemImage: "link.badge.plus") {
+                                Task { await startInstallFromUrl() }
+                            }
+                        }
+                    }
+                }
+
                 LazyVStack {
                     ForEach(filteredApps, id: \.self) { app in
                         LCAppBanner(appModel: app, delegate: self)
@@ -212,6 +226,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 }
             }
             
+            .kyakScreen()
             .navigationTitle("lc.appList.myApps".loc)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

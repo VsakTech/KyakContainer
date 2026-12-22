@@ -51,8 +51,6 @@ struct LCSettingsView: View {
     @AppStorage("LCOpenWebPageWithoutAsking") var silentOpenWebPage = false
     @AppStorage("LCDontSignApp", store: LCUtils.appGroupUserDefault) var dontSignApp = false
     @AppStorage("LCStrictHiding", store: LCUtils.appGroupUserDefault) var strictHiding = false
-    @AppStorage("dynamicColors", store: LCUtils.appGroupUserDefault) var dynamicColors = true
-    @AppStorage(LCAccentColor.key, store: LCUtils.appGroupUserDefault) var accentHex = ""
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) var darkModeIcon = false
     
     @AppStorage("LCSideJITServerAddress", store: LCUtils.appGroupUserDefault) var sideJITServerAddress : String = ""
@@ -202,24 +200,14 @@ struct LCSettingsView: View {
                     }
                 }
                 
-                Section{
-                    Toggle(isOn: $dynamicColors) {
-                        Text("lc.settings.dynamicColors".loc)
-                    }
-                    ColorPicker("Accent colour", selection: LCAccentColor.binding(for: $accentHex), supportsOpacity: false)
-                    if !accentHex.isEmpty {
-                        Button("Reset accent colour") { accentHex = "" }
-                    }
-                    if #available(iOS 18.0, *) {
+                KyakAppearanceSections()
+
+                if #available(iOS 18.0, *) {
+                    Section {
                         Toggle(isOn: $darkModeIcon) {
                             Text("lc.settings.darkModeIcon".loc)
                         }
                     }
-                    
-                } header: {
-                    Text("lc.settings.interface".loc)
-                } footer: {
-                    Text("lc.settings.dynamicColors.desc".loc)
                 }
                 Section{
                     Toggle(isOn: $frameShortIcon) {
@@ -381,7 +369,10 @@ struct LCSettingsView: View {
                         Text("lc.settings.injectLCItselfDesc".loc)
                     }
                 }
+
+                KyakSecretButton()
             }
+            .madeByFooter()
             .navigationBarTitle("lc.tabView.settings".loc)
             .alert("lc.common.error".loc, isPresented: $errorShow){
             } message: {

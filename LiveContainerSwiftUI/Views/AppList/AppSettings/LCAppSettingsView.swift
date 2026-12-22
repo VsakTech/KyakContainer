@@ -190,10 +190,7 @@ struct LCAppSettingsView: View {
                             }
                             picker.delegate = documentPickerCoordinator
 
-                            if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                               let rootViewController = windowScene.windows.first?.rootViewController {
-                                rootViewController.present(picker, animated: true)
-                            }
+                            UIViewController.lcTop()?.present(picker, animated: true)
                         }) {
                             Text("lc.common.select".loc)
                         }

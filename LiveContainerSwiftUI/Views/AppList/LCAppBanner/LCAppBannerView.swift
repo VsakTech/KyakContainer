@@ -135,6 +135,7 @@ final class LCAppBannerRootView: UIView {
         let mainColor = Self.extractMainHueColor(appInfo: appInfo, icon: icon, darkModeIcon: darkModeIcon)
         let accentColor = dynamicColors ? mainColor : (LCAccentColor.uiColor ?? UIColor(named: "FontColor") ?? .systemBlue)
         let textColor = Self.readableTextColor(for: accentColor, traitCollection: traitCollection)
+        layer.cornerRadius = LCUtils.appGroupUserDefault.object(forKey: KyakKey.cardCorner) as? Double ?? 22
 
         iconImageView.image = icon
         nameLabel.text = model.displayName
