@@ -8,6 +8,10 @@ import UIKit
 
 final class LCAppBannerRootView: UIView {
     static let bannerHeight: CGFloat = 88
+    static let tileHeight: CGFloat = 152
+    private var rowConstraints: [NSLayoutConstraint] = []
+    private var tileConstraints: [NSLayoutConstraint] = []
+    private var isTile = false
 
     let runControl = LCAppBannerRunControl()
 
@@ -26,7 +30,7 @@ final class LCAppBannerRootView: UIView {
     private let detailStack = UIStackView()
 
     override var intrinsicContentSize: CGSize {
-        CGSize(width: UIView.noIntrinsicMetric, height: Self.bannerHeight)
+        CGSize(width: UIView.noIntrinsicMetric, height: isTile ? Self.tileHeight : Self.bannerHeight)
     }
 
     override init(frame: CGRect) {
@@ -100,21 +104,31 @@ final class LCAppBannerRootView: UIView {
             visualBackgroundView.trailingAnchor.constraint(equalTo: trailingAnchor),
             visualBackgroundView.topAnchor.constraint(equalTo: topAnchor),
             visualBackgroundView.bottomAnchor.constraint(equalTo: bottomAnchor),
-
-            iconImageView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
-            iconImageView.centerYAnchor.constraint(equalTo: centerYAnchor),
             iconImageView.widthAnchor.constraint(equalToConstant: 60),
             iconImageView.heightAnchor.constraint(equalToConstant: 60),
-
-            detailStack.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 10),
-            detailStack.trailingAnchor.constraint(lessThanOrEqualTo: runControl.leadingAnchor, constant: -10),
-            detailStack.centerYAnchor.constraint(equalTo: centerYAnchor),
-
-            runControl.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
-            runControl.centerYAnchor.constraint(equalTo: centerYAnchor),
             runControl.widthAnchor.constraint(equalToConstant: 70),
             runControl.heightAnchor.constraint(equalToConstant: 32)
         ])
+
+        rowConstraints = [
+            iconImageView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            iconImageView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            detailStack.leadingAnchor.constraint(equalTo: iconImageView.trailingAnchor, constant: 10),
+            detailStack.trailingAnchor.constraint(lessThanOrEqualTo: runControl.leadingAnchor, constant: -10),
+            detailStack.centerYAnchor.constraint(equalTo: centerYAnchor),
+            runControl.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+            runControl.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ]
+        tileConstraints = [
+            iconImageView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            iconImageView.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+            detailStack.centerXAnchor.constraint(equalTo: centerXAnchor),
+            detailStack.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor, constant: -12),
+            detailStack.topAnchor.constraint(equalTo: iconImageView.bottomAnchor, constant: 4),
+            runControl.centerXAnchor.constraint(equalTo: centerXAnchor),
+            runControl.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10)
+        ]
+        NSLayoutConstraint.activate(rowConstraints)
     }
 
     private func configureLabel(_ label: UILabel, font: UIFont) {
@@ -151,6 +165,21 @@ final class LCAppBannerRootView: UIView {
         remarkLabel.isHidden = model.uiRemark.isEmpty
         containerLabel.text = model.uiSelectedContainer?.name ?? "lc.appBanner.noDataFolder".loc
         containerLabel.textColor = textColor
+
+        // Grid tiles only have room for the icon, name and run button.
+        let tile = defaults.bool(forKey: KyakKey.appsGrid)
+        if tile {
+            versionLabel.isHidden = true
+            remarkLabel.isHidden = true
+            containerLabel.isHidden = true
+        }
+        nameSpacer.isHidden = tile
+        if tile != isTile {
+            isTile = tile
+            NSLayoutConstraint.deactivate(tile ? rowConstraints : tileConstraints)
+            NSLayoutConstraint.activate(tile ? tileConstraints : rowConstraints)
+            invalidateIntrinsicContentSize()
+        }
 
         sharedBadge.isHidden = !model.uiIsShared
         sharedBadge.backgroundColor = UIColor(named: "BadgeColor") ?? .systemOrange

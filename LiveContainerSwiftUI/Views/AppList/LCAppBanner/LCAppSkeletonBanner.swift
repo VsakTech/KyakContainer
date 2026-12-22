@@ -6,7 +6,19 @@
 import SwiftUI
 
 struct LCAppSkeletonBanner: View {
+    @AppStorage(KyakKey.appsGrid, store: LCUtils.appGroupUserDefault) private var appsGrid = false
+
     var body: some View {
+        if appsGrid {
+            RoundedRectangle(cornerRadius: 22)
+                .fill(Color.gray.opacity(0.1))
+                .frame(height: LCAppBannerRootView.tileHeight)
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
         HStack {
             RoundedRectangle(cornerRadius: 12)
                 .fill(Color.gray.opacity(0.3))

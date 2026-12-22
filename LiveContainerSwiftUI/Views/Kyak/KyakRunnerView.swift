@@ -100,32 +100,64 @@ struct KyakRunnerView: View {
     @State private var importing = false
     @State private var running: RunnerSlot?
     @State private var errorMessage: String?
+    @AppStorage(KyakKey.runnerGrid, store: LCUtils.appGroupUserDefault) private var grid = false
 
     var body: some View {
         NavigationView {
-            List {
-                if store.slots.isEmpty {
-                    Text("No saved slots yet. Tap + to write one or import a file.")
-                        .foregroundStyle(.secondary)
-                }
-                ForEach(store.slots) { slot in
-                    NavigationLink {
-                        RunnerEditor(slot: slot, store: store)
-                    } label: {
-                        VStack(alignment: .leading) {
-                            Text(slot.name.isEmpty ? "Untitled" : slot.name)
-                                .bold()
-                            Text(slot.language.rawValue)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+            Group {
+                if grid {
+                    ScrollView {
+                        if store.slots.isEmpty { emptyText.padding() }
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], spacing: 10) {
+                            ForEach(store.slots) { slot in
+                                NavigationLink {
+                                    RunnerEditor(slot: slot, store: store)
+                                } label: {
+                                    VStack(spacing: 8) {
+                                        Image(systemName: "chevron.left.forwardslash.chevron.right")
+                                            .font(.title)
+                                        Text(slot.name.isEmpty ? "Untitled".loc : slot.name)
+                                            .font(.subheadline.bold())
+                                            .lineLimit(1)
+                                        Text(slot.language.rawValue)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .frame(maxWidth: .infinity, minHeight: 110)
+                                    .padding(8)
+                                    .background(Color(UIColor.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                }
+                                .contextMenu { actions(for: slot) }
+                            }
                         }
+                        .padding()
                     }
-                    .swipeActions(edge: .leading) {
-                        Button("Run", systemImage: "play.fill") { running = slot }
-                            .tint(.green)
+                } else {
+                    List {
+                        if store.slots.isEmpty { emptyText }
+                        ForEach(store.slots) { slot in
+                            NavigationLink {
+                                RunnerEditor(slot: slot, store: store)
+                            } label: {
+                                VStack(alignment: .leading) {
+                                    Text(slot.name.isEmpty ? "Untitled".loc : slot.name)
+                                        .bold()
+                                    Text(slot.language.rawValue)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .contextMenu { actions(for: slot) }
+                            .swipeActions(edge: .leading) {
+                                Button("Run".loc, systemImage: "play.fill") { running = slot }
+                                    .tint(.green)
+                                Button("Window".loc, systemImage: "macwindow") { RunnerWindows.shared.open(slot) }
+                                    .tint(.blue)
+                            }
+                        }
+                        .onDelete { store.slots.remove(atOffsets: $0) }
                     }
                 }
-                .onDelete { store.slots.remove(atOffsets: $0) }
             }
             .kyakScreen()
             .navigationTitle("Runner")
@@ -133,13 +165,13 @@ struct KyakRunnerView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         ForEach(RunnerLanguage.allCases, id: \.self) { language in
-                            Button("New \(language.rawValue)") {
+                            Button(String(format: "New %@".loc, language.rawValue)) {
                                 store.slots.append(RunnerSlot(name: "Slot \(store.slots.count + 1)", language: language, code: language.sample))
                             }
                         }
-                        Button("Import file", systemImage: "square.and.arrow.down") { importing = true }
+                        Button("Import file".loc, systemImage: "square.and.arrow.down") { importing = true }
                     } label: {
-                        Label("Add", systemImage: "plus")
+                        Label("Add".loc, systemImage: "plus")
                     }
                 }
             }
@@ -157,6 +189,20 @@ struct KyakRunnerView: View {
             Button("lc.common.ok".loc, role: .cancel) {}
         } message: {
             Text(errorMessage ?? "")
+        }
+    }
+
+    private var emptyText: some View {
+        Text("No saved slots yet. Tap + to write one or import a file.".loc)
+            .foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder
+    private func actions(for slot: RunnerSlot) -> some View {
+        Button("Run".loc, systemImage: "play.fill") { running = slot }
+        Button("Run in window".loc, systemImage: "macwindow") { RunnerWindows.shared.open(slot) }
+        Button("Delete".loc, systemImage: "trash", role: .destructive) {
+            store.slots.removeAll { $0.id == slot.id }
         }
     }
 
@@ -182,9 +228,9 @@ private struct RunnerEditor: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            TextField("Slot name", text: $slot.name)
+            TextField("Slot name".loc, text: $slot.name)
                 .textFieldStyle(.roundedBorder)
-            Picker("Language", selection: $slot.language) {
+            Picker("Language".loc, selection: $slot.language) {
                 ForEach(RunnerLanguage.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -196,7 +242,10 @@ private struct RunnerEditor: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Run", systemImage: "play.fill") { running = true }
+                Button("Run in window".loc, systemImage: "macwindow") { RunnerWindows.shared.open(slot) }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Run".loc, systemImage: "play.fill") { running = true }
             }
         }
         .onChange(of: slot) { store.update($0) } // saved as you type
@@ -256,14 +305,14 @@ struct RunnerScreen: View {
                         .symbolRenderingMode(.hierarchical)
                         .padding(8)
                 }
-                .accessibilityLabel("Close")
+                .accessibilityLabel("Close".loc)
                 .opacity(0.6)
             }
             .statusBarHidden(true)
     }
 }
 
-private struct RunnerWebView: UIViewRepresentable {
+struct RunnerWebView: UIViewRepresentable {
     let html: String
 
     // WKWebView ignores alert, confirm and prompt (Python's input) without these.

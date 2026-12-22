@@ -17,6 +17,10 @@ enum KyakKey {
     static let showVersion = "KyakShowVersion"
     static let showFolder = "KyakShowFolder"
     static let codeSize = "KyakCodeSize"
+    static let appsGrid = "KyakAppsGrid"
+    static let runnerGrid = "KyakRunnerGrid"
+    static let english = "KyakForceEnglish"
+    static let weather = "KyakWeather"
 }
 
 enum KyakAppearance: Int {
@@ -86,7 +90,7 @@ struct KyakHeroCard<Actions: View>: View {
                 Text(title)
                     .font(.system(.title2, design: .rounded).bold())
                 Spacer()
-                ColorPicker("Accent colour", selection: LCAccentColor.binding(for: $accentHex), supportsOpacity: false)
+                ColorPicker("Accent colour".loc, selection: LCAccentColor.binding(for: $accentHex), supportsOpacity: false)
                     .labelsHidden()
             }
             Text(subtitle)
@@ -130,12 +134,12 @@ struct KyakRecommendedSources: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Recommended")
+                Text("Recommended".loc)
                     .font(.system(.title3, design: .rounded).bold())
                 Spacer()
                 let missing = Self.all.map(\.url).filter { !added.contains($0) }
                 if !missing.isEmpty {
-                    Button("Add all") { add(missing) }
+                    Button("Add all".loc) { add(missing) }
                 }
             }
             .padding(.horizontal)
@@ -147,11 +151,11 @@ struct KyakRecommendedSources: View {
                             Text(source.name)
                                 .font(.subheadline.bold())
                                 .lineLimit(1)
-                            Text(source.about)
+                            Text(source.about.loc)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
-                            Button(added.contains(source.url) ? "Added" : "Add") {
+                            Button(added.contains(source.url) ? "Added".loc : "Add".loc) {
                                 add([source.url])
                             }
                             .buttonStyle(.borderedProminent)
@@ -188,12 +192,39 @@ struct KyakAppearanceSections: View {
     @AppStorage(KyakKey.showFolder, store: LCUtils.appGroupUserDefault) private var showFolder = true
     @AppStorage(KyakKey.codeSize, store: LCUtils.appGroupUserDefault) private var codeSize = 14
 
+    @AppStorage(KyakKey.appsGrid, store: LCUtils.appGroupUserDefault) private var appsGrid = false
+    @AppStorage(KyakKey.runnerGrid, store: LCUtils.appGroupUserDefault) private var runnerGrid = false
+    @AppStorage(KyakKey.english, store: LCUtils.appGroupUserDefault) private var english = false
+    @AppStorage(KyakKey.weather, store: LCUtils.appGroupUserDefault) private var weather = KyakWeather.none
+
     private let presets = [
         ("Yellow", "FFE066"), ("Orange", "FF9F43"), ("Coral", "FF6B6B"), ("Pink", "F368E0"),
         ("Purple", "8E6CF0"), ("Blue", "2E86DE"), ("Teal", "10ACA0"), ("Green", "2ECC71")
     ]
 
     var body: some View {
+        Section {
+            Picker("Language".loc, selection: $english) {
+                Text("Original (English)").tag(true)
+                Text("Phone language".loc).tag(false)
+            }
+        } footer: {
+            Text("Close and reopen the app to apply the language.".loc)
+        }
+
+        Section {
+            Toggle("Apps as grid".loc, isOn: $appsGrid)
+            Toggle("Runner as grid".loc, isOn: $runnerGrid)
+            Picker("Weather".loc, selection: $weather) {
+                Text("None".loc).tag(KyakWeather.none)
+                Text("Rain".loc).tag(KyakWeather.rain)
+                Text("Snow".loc).tag(KyakWeather.snow)
+                Text("Thunder".loc).tag(KyakWeather.thunder)
+            }
+        } header: {
+            Text("Layout and weather".loc)
+        }
+
         Section {
             Toggle("lc.settings.dynamicColors".loc, isOn: $dynamicColors)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -214,30 +245,30 @@ struct KyakAppearanceSections: View {
                 }
                 .padding(.vertical, 4)
             }
-            ColorPicker("Custom accent colour", selection: LCAccentColor.binding(for: $accentHex), supportsOpacity: false)
+            ColorPicker("Custom accent colour".loc, selection: LCAccentColor.binding(for: $accentHex), supportsOpacity: false)
             if !accentHex.isEmpty {
-                Button("Reset accent colour") { accentHex = "" }
+                Button("Reset accent colour".loc) { accentHex = "" }
             }
         } header: {
-            Text("Colours")
+            Text("Colours".loc)
         } footer: {
             Text("lc.settings.dynamicColors.desc".loc)
         }
 
         Section {
-            Picker("Appearance", selection: $appearance) {
-                Text("System").tag(KyakAppearance.system)
-                Text("Light").tag(KyakAppearance.light)
-                Text("Dark").tag(KyakAppearance.dark)
+            Picker("Appearance".loc, selection: $appearance) {
+                Text("System".loc).tag(KyakAppearance.system)
+                Text("Light".loc).tag(KyakAppearance.light)
+                Text("Dark".loc).tag(KyakAppearance.dark)
             }
             .pickerStyle(.segmented)
-            Toggle("Tinted background", isOn: $tinted)
+            Toggle("Tinted background".loc, isOn: $tinted)
             VStack(alignment: .leading) {
-                Text("Card roundness")
+                Text("Card roundness".loc)
                 Slider(value: $cardCorner, in: 6...32, step: 2)
-                    .accessibilityLabel("Card roundness")
+                    .accessibilityLabel("Card roundness".loc)
             }
-            Picker("Open on launch", selection: $startTab) {
+            Picker("Open on launch".loc, selection: $startTab) {
                 Text("lc.tabView.sources".loc).tag(LCTabIdentifier.sources)
                 Text("lc.tabView.apps".loc).tag(LCTabIdentifier.apps)
                 Text("Runner").tag(LCTabIdentifier.runner)
@@ -247,25 +278,25 @@ struct KyakAppearanceSections: View {
         }
 
         Section {
-            Toggle("Show header card", isOn: $showHero)
+            Toggle("Show header card".loc, isOn: $showHero)
             if showHero {
-                TextField("Header title (KyakContainer)", text: $heroTitle)
+                TextField("Header title (KyakContainer)".loc, text: $heroTitle)
             }
-            Toggle("Round app icons", isOn: $circleIcons)
-            Toggle("Show version and bundle ID", isOn: $showVersion)
-            Toggle("Show data folder name", isOn: $showFolder)
+            Toggle("Round app icons".loc, isOn: $circleIcons)
+            Toggle("Show version and bundle ID".loc, isOn: $showVersion)
+            Toggle("Show data folder name".loc, isOn: $showFolder)
             VStack(alignment: .leading) {
-                Text("Card colour strength")
+                Text("Card colour strength".loc)
                 Slider(value: $cardStrength, in: 0.1...0.9)
-                    .accessibilityLabel("Card colour strength")
+                    .accessibilityLabel("Card colour strength".loc)
             }
             .disabled(!dynamicColors)
         } header: {
-            Text("App cards")
+            Text("App cards".loc)
         }
 
         Section {
-            Stepper("Code text size: \(codeSize)", value: $codeSize, in: 10...24)
+            Stepper(String(format: "Code text size: %d".loc, codeSize), value: $codeSize, in: 10...24)
         } header: {
             Text("Runner")
         }

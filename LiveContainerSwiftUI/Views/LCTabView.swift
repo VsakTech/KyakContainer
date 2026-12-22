@@ -44,6 +44,8 @@ struct LCTabView: View {
                 .tag(LCTabIdentifier.runner)
         }
         .tint(LCAccentColor.color(from: accentHex))
+        .overlay { KyakWeatherLayer() }
+        .overlay { RunnerWindowsLayer() }
         .onAppear { KyakAppearance.apply(appearance) }
         .onChange(of: appearance) { KyakAppearance.apply($0) }
         .sheet(isPresented: $sharedModel.settingsPresented) {

@@ -17,11 +17,13 @@ KyakContainer is VsakTech's fork of [LiveContainer](https://github.com/LiveConta
 
 **Settings** (gear button on the Apps tab): accent colour presets and custom picker, icon-based dynamic colours,
 light / dark / system appearance, tinted background, card roundness, and which tab opens on launch.
+Grid or list for Apps and Runner (separate switches), rain / snow / thunder effects, and English or phone language (French included for the new text).
 There may also be something at the very bottom.
 
 ### Runner notes
 - Slots save as you type. Swipe a slot right to run it, left to delete it.
 - Full screen hides the status bar; the faded ✕ in the corner closes it.
+- *Run in window* opens floating windows you can drag, resize and minimise, several at once.
 - Python runs through [Pyodide](https://pyodide.org) and needs an internet connection.
 - Only run code you trust.
 

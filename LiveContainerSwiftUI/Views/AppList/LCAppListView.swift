@@ -80,6 +80,10 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     
     @AppStorage("LCMultitaskMode", store: LCUtils.appGroupUserDefault) var multitaskMode: MultitaskMode = .virtualWindow
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) private var darkModeIcon = false
+    @AppStorage(KyakKey.appsGrid, store: LCUtils.appGroupUserDefault) private var appsGrid = false
+    private var appColumns: [GridItem] {
+        [appsGrid ? GridItem(.adaptive(minimum: 100), spacing: 10) : GridItem(.flexible())]
+    }
     @AppStorage(KyakKey.showHero, store: LCUtils.appGroupUserDefault) private var showHero = true
     @AppStorage(KyakKey.heroTitle, store: LCUtils.appGroupUserDefault) private var heroTitle = ""
 
@@ -136,18 +140,18 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 if showHero && searchContext.debouncedQuery.isEmpty {
                     KyakHeroCard(
                         title: heroTitle.isEmpty ? "KyakContainer" : heroTitle,
-                        subtitle: "\(filteredApps.count) app\(filteredApps.count == 1 ? "" : "s") ready to paddle"
+                        subtitle: String(format: "Apps ready to paddle: %d".loc, filteredApps.count)
                     ) {
                         if sharedModel.multiLCStatus != 2 && !installprogressVisible {
-                            Button("Install IPA", systemImage: "doc.badge.plus") { choosingIPA = true }
-                            Button("From URL", systemImage: "link.badge.plus") {
+                            Button("Install IPA".loc, systemImage: "doc.badge.plus") { choosingIPA = true }
+                            Button("From URL".loc, systemImage: "link.badge.plus") {
                                 Task { await startInstallFromUrl() }
                             }
                         }
                     }
                 }
 
-                LazyVStack {
+                LazyVGrid(columns: appColumns, spacing: 10) {
                     ForEach(filteredApps, id: \.self) { app in
                         LCAppBanner(appModel: app, delegate: self)
                     }
@@ -166,8 +170,10 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                                     Spacer()
                                 }
                                 
-                                ForEach(filteredHiddenApps, id: \.self) { app in
-                                    LCAppBanner(appModel: app, delegate: self)
+                                LazyVGrid(columns: appColumns, spacing: 10) {
+                                    ForEach(filteredHiddenApps, id: \.self) { app in
+                                        LCAppBanner(appModel: app, delegate: self)
+                                    }
                                 }
                                 .transition(.scale)
                                 
@@ -188,14 +194,16 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                                     .font(.system(.title2).bold())
                                 Spacer()
                             }
-                            ForEach(filteredHiddenApps, id: \.self) { app in
-                                if sharedModel.isHiddenAppUnlocked {
-                                    LCAppBanner(appModel: app, delegate: self)
-                                } else {
-                                    LCAppSkeletonBanner()
-                                        .onTapGesture {
-                                            Task { await authenticateUser() }
-                                        }
+                            LazyVGrid(columns: appColumns, spacing: 10) {
+                                ForEach(filteredHiddenApps, id: \.self) { app in
+                                    if sharedModel.isHiddenAppUnlocked {
+                                        LCAppBanner(appModel: app, delegate: self)
+                                    } else {
+                                        LCAppSkeletonBanner()
+                                            .onTapGesture {
+                                                Task { await authenticateUser() }
+                                            }
+                                    }
                                 }
                             }
                             .animation(.easeInOut, value: sharedModel.isHiddenAppUnlocked)
@@ -268,7 +276,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                             Task { await onOpenWebViewTapped() }
                         }
                         if !UserDefaults.sideStoreExist() {
-                            Button("Help", systemImage: "questionmark") {
+                            Button("Help".loc, systemImage: "questionmark") {
                                 helpPresent = true
                             }
                         }
@@ -294,10 +302,10 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                             }
                         }
                         } label: {
-                            Label("Sort by", systemImage: "line.3.horizontal.decrease.circle")
+                            Label("Sort by".loc, systemImage: "line.3.horizontal.decrease.circle")
                         }
                     } label: {
-                        Label("More", systemImage: "ellipsis.circle")
+                        Label("More".loc, systemImage: "ellipsis.circle")
                     }
                 }
 

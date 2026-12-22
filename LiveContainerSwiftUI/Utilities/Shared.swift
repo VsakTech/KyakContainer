@@ -163,7 +163,14 @@ extension String: @retroactive LocalizedError {
         return bundle
     }()
     
+    // Read once: the language setting applies on the next launch.
+    private static let forceEnglish = LCUtils.appGroupUserDefault.bool(forKey: KyakKey.english)
+
     var loc: String {
+        if String.forceEnglish {
+            return String.enBundle?.localizedString(forKey: self, value: nil, table: nil) ?? self
+        }
+
         let message = NSLocalizedString(self, comment: "")
         if message != self {
             return message
