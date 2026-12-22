@@ -178,6 +178,7 @@ private struct RunnerEditor: View {
     @State var slot: RunnerSlot
     let store: RunnerStore
     @State private var running = false
+    @AppStorage(KyakKey.codeSize, store: LCUtils.appGroupUserDefault) private var codeSize = 14
 
     var body: some View {
         VStack(spacing: 8) {
@@ -187,7 +188,7 @@ private struct RunnerEditor: View {
                 ForEach(RunnerLanguage.allCases, id: \.self) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.segmented)
-            CodeEditor(text: $slot.code)
+            CodeEditor(text: $slot.code, size: CGFloat(codeSize))
         }
         .padding(.horizontal)
         .madeByFooter()
@@ -208,6 +209,7 @@ private struct RunnerEditor: View {
 // TextEditor turns quotes into curly quotes, which breaks code.
 private struct CodeEditor: UIViewRepresentable {
     @Binding var text: String
+    let size: CGFloat
 
     final class Coordinator: NSObject, UITextViewDelegate {
         var text: Binding<String>
@@ -220,7 +222,6 @@ private struct CodeEditor: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         view.delegate = context.coordinator
-        view.font = .monospacedSystemFont(ofSize: 14, weight: .regular)
         view.autocorrectionType = .no
         view.autocapitalizationType = .none
         view.smartQuotesType = .no
@@ -235,6 +236,7 @@ private struct CodeEditor: UIViewRepresentable {
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.text = $text
         if view.text != text { view.text = text }
+        view.font = .monospacedSystemFont(ofSize: size, weight: .regular)
     }
 }
 

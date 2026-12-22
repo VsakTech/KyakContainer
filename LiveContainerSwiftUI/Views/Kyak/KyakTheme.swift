@@ -10,6 +10,13 @@ enum KyakKey {
     static let cardCorner = "KyakCardCorner"
     static let tintedBackground = "KyakTintedBackground"
     static let startTab = "KyakStartTab"
+    static let showHero = "KyakShowHero"
+    static let heroTitle = "KyakHeroTitle"
+    static let circleIcons = "KyakCircleIcons"
+    static let cardStrength = "KyakCardStrength"
+    static let showVersion = "KyakShowVersion"
+    static let showFolder = "KyakShowFolder"
+    static let codeSize = "KyakCodeSize"
 }
 
 enum KyakAppearance: Int {
@@ -75,8 +82,13 @@ struct KyakHeroCard<Actions: View>: View {
     var body: some View {
         let accent = LCAccentColor.color(from: accentHex) ?? .accentColor
         VStack(alignment: .leading, spacing: 10) {
-            Text(title)
-                .font(.system(.title2, design: .rounded).bold())
+            HStack {
+                Text(title)
+                    .font(.system(.title2, design: .rounded).bold())
+                Spacer()
+                ColorPicker("Accent colour", selection: LCAccentColor.binding(for: $accentHex), supportsOpacity: false)
+                    .labelsHidden()
+            }
             Text(subtitle)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -168,6 +180,14 @@ struct KyakAppearanceSections: View {
     @AppStorage(KyakKey.tintedBackground, store: LCUtils.appGroupUserDefault) private var tinted = true
     @AppStorage(KyakKey.startTab, store: LCUtils.appGroupUserDefault) private var startTab = LCTabIdentifier.apps
 
+    @AppStorage(KyakKey.showHero, store: LCUtils.appGroupUserDefault) private var showHero = true
+    @AppStorage(KyakKey.heroTitle, store: LCUtils.appGroupUserDefault) private var heroTitle = ""
+    @AppStorage(KyakKey.circleIcons, store: LCUtils.appGroupUserDefault) private var circleIcons = false
+    @AppStorage(KyakKey.cardStrength, store: LCUtils.appGroupUserDefault) private var cardStrength = 0.5
+    @AppStorage(KyakKey.showVersion, store: LCUtils.appGroupUserDefault) private var showVersion = true
+    @AppStorage(KyakKey.showFolder, store: LCUtils.appGroupUserDefault) private var showFolder = true
+    @AppStorage(KyakKey.codeSize, store: LCUtils.appGroupUserDefault) private var codeSize = 14
+
     private let presets = [
         ("Yellow", "FFE066"), ("Orange", "FF9F43"), ("Coral", "FF6B6B"), ("Pink", "F368E0"),
         ("Purple", "8E6CF0"), ("Blue", "2E86DE"), ("Teal", "10ACA0"), ("Green", "2ECC71")
@@ -224,6 +244,30 @@ struct KyakAppearanceSections: View {
             }
         } header: {
             Text("lc.settings.interface".loc)
+        }
+
+        Section {
+            Toggle("Show header card", isOn: $showHero)
+            if showHero {
+                TextField("Header title (KyakContainer)", text: $heroTitle)
+            }
+            Toggle("Round app icons", isOn: $circleIcons)
+            Toggle("Show version and bundle ID", isOn: $showVersion)
+            Toggle("Show data folder name", isOn: $showFolder)
+            VStack(alignment: .leading) {
+                Text("Card colour strength")
+                Slider(value: $cardStrength, in: 0.1...0.9)
+                    .accessibilityLabel("Card colour strength")
+            }
+            .disabled(!dynamicColors)
+        } header: {
+            Text("App cards")
+        }
+
+        Section {
+            Stepper("Code text size: \(codeSize)", value: $codeSize, in: 10...24)
+        } header: {
+            Text("Runner")
         }
     }
 }

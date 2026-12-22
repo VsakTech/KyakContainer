@@ -137,7 +137,11 @@ final class LCAppBannerRootView: UIView {
         let textColor = Self.readableTextColor(for: accentColor, traitCollection: traitCollection)
         layer.cornerRadius = LCUtils.appGroupUserDefault.object(forKey: KyakKey.cardCorner) as? Double ?? 22
 
+        let defaults = LCUtils.appGroupUserDefault
         iconImageView.image = icon
+        iconImageView.layer.cornerRadius = defaults.bool(forKey: KyakKey.circleIcons) ? 30 : 16
+        versionLabel.isHidden = !(defaults.object(forKey: KyakKey.showVersion) as? Bool ?? true)
+        containerLabel.isHidden = !(defaults.object(forKey: KyakKey.showFolder) as? Bool ?? true)
         nameLabel.text = model.displayName
         nameLabel.textColor = .label
         versionLabel.text = "\(model.version) - \(model.bundleIdentifier)"
@@ -158,7 +162,7 @@ final class LCAppBannerRootView: UIView {
         bit32Badge.backgroundColor = UIColor(named: "32BitBadgeColor") ?? .systemBlue
 
         visualBackgroundView.backgroundColor = dynamicColors
-            ? mainColor.withAlphaComponent(0.5)
+            ? mainColor.withAlphaComponent(defaults.object(forKey: KyakKey.cardStrength) as? Double ?? 0.5)
             : (UIColor(named: "AppBannerBG") ?? .secondarySystemBackground)
         runControl.update(
             color: accentColor,

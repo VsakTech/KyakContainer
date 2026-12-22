@@ -80,7 +80,8 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
     
     @AppStorage("LCMultitaskMode", store: LCUtils.appGroupUserDefault) var multitaskMode: MultitaskMode = .virtualWindow
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) private var darkModeIcon = false
-    @AppStorage(LCAccentColor.key, store: LCUtils.appGroupUserDefault) private var accentHex = ""
+    @AppStorage(KyakKey.showHero, store: LCUtils.appGroupUserDefault) private var showHero = true
+    @AppStorage(KyakKey.heroTitle, store: LCUtils.appGroupUserDefault) private var heroTitle = ""
 
     @State private var isViewAppeared = false
     
@@ -132,9 +133,9 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                 })
                 .hidden()
                 
-                if searchContext.debouncedQuery.isEmpty {
+                if showHero && searchContext.debouncedQuery.isEmpty {
                     KyakHeroCard(
-                        title: "KyakContainer",
+                        title: heroTitle.isEmpty ? "KyakContainer" : heroTitle,
                         subtitle: "\(filteredApps.count) app\(filteredApps.count == 1 ? "" : "s") ready to paddle"
                     ) {
                         if sharedModel.multiLCStatus != 2 && !installprogressVisible {
@@ -250,7 +251,7 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                     }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    if(UserDefaults.sideStoreExist()) {
+                    if UserDefaults.sideStoreExist() {
                         Button {
                             LCUtils.openSideStore(delegate: self)
                         } label: {
@@ -258,23 +259,20 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                                 .frame(width: UIFont.preferredFont(forTextStyle: .body).lineHeight, height: UIFont.preferredFont(forTextStyle: .body).lineHeight)
 
                         }
-                    } else {
-                        Button("Help", systemImage: "questionmark") {
-                            helpPresent = true
-                        }
                     }
-                    
+                }
 
-                }
-                
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("lc.appList.openLink".loc, systemImage: "link", action: {
-                        Task { await onOpenWebViewTapped() }
-                    })
-                }
-                
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
+                        Button("lc.appList.openLink".loc, systemImage: "link") {
+                            Task { await onOpenWebViewTapped() }
+                        }
+                        if !UserDefaults.sideStoreExist() {
+                            Button("Help", systemImage: "questionmark") {
+                                helpPresent = true
+                            }
+                        }
+                        Menu {
                         Picker("Sort by", selection: $sharedAppSortManager.appSortType) {
                             ForEach(AppSortType.allCases, id: \.self) { sortType in
                                 Label(sortType.displayName, systemImage: sortType.systemImage)
@@ -295,20 +293,18 @@ struct LCAppListView : View, LCAppBannerDelegate, LCAppModelDelegate {
                                 Label("lc.appList.sort.customManage".loc, systemImage: "slider.horizontal.3")
                             }
                         }
+                        } label: {
+                            Label("Sort by", systemImage: "line.3.horizontal.decrease.circle")
+                        }
                     } label: {
-                        Label("Sort by", systemImage: "line.3.horizontal.decrease.circle")
+                        Label("More", systemImage: "ellipsis.circle")
                     }
                 }
 
-                ToolbarItemGroup(placement: .bottomBar) {
-                    Button {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("lc.tabView.settings".loc, systemImage: "gearshape.fill") {
                         sharedModel.settingsPresented = true
-                    } label: {
-                        Label("lc.tabView.settings".loc, systemImage: "gearshape.fill")
                     }
-                    Spacer()
-                    ColorPicker("Accent colour", selection: LCAccentColor.binding(for: $accentHex), supportsOpacity: false)
-                        .labelsHidden()
                 }
             }
         }
