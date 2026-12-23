@@ -56,6 +56,7 @@ class SharedModel: ObservableObject {
     @Published var selectedTab = LCTabIdentifier(rawValue: LCUtils.appGroupUserDefault.string(forKey: KyakKey.startTab) ?? "") ?? .apps
     @Published var settingsPresented = false
     @Published var deepLink: URL?
+    @Published var runnerDeepLink: UUID?
     
     @Published var isHiddenAppUnlocked = false
     @Published var developerMode = false
